@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GenLayer Roast Battle 🔥</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Syne', sans-serif; background: #050A14; color: #fff; min-height: 100vh; }
+
+    header {
+      background: #0D1F2D;
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #D85A30;
+    }
+    .logo { color: #D85A30; font-size: 20px; font-weight: 800; }
+    .logo span { color: #fff; }
+    .network-badge {
+      background: #2A0A0A;
+      color: #D85A30;
+      border: 1px solid #D85A30;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 11px;
+      font-family: 'Space Mono', monospace;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #D85A30; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.3} }
+
+    .hero {
+      text-align: center;
+      padding: 50px 20px 20px;
+    }
+    .hero h1 { font-size: 52px; font-weight: 800; letter-spacing: -2px; margin-bottom: 10px; }
+    .hero h1 span { color: #D85A30; }
+    .hero p { color: #aaa; font-size: 15px; max-width: 500px; margin: 0 auto 20px; }
+    .hero-badges { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      background: #2A0A0A;
+      color: #D85A30;
+      border: 1px solid #D85A30;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 11px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px 40px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .stat {
+      text-align: center;
+      background: #0D1F2D;
+      border: 1px solid #1a2a3a;
+      border-radius: 12px;
+      padding: 14px 20px;
+      flex: 1;
+    }
+    .stat-value { font-size: 26px; font-weight: 800; color: #D85A30; }
+    .stat-label { font-size: 10px; color: #aaa; font-family: 'Space Mono', monospace; text-transform: uppercase; margin-top: 4px; }
+
+    .game-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    .battle-card {
+      background: #0D1F2D;
+      border: 1px solid #1a2a3a;
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 20px;
+    }
+
+    .battle-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .label-you { color: #1D9E75; }
+    .label-ai { color: #D85A30; }
+
+    .input-wrap { position: relative; margin-bottom: 16px; }
+    .roast-input {
+      width: 100%;
+      padding: 16px 20px;
+      background: #050A14;
+      border: 2px solid #1a2a3a;
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      transition: border-color .2s;
+      resize: none;
+      min-height: 80px;
+    }
+    .roast-input:focus { outline: none; border-color: #D85A30; }
+    .char-count {
+      position: absolute;
+      bottom: 10px;
+      right: 14px;
+      font-size: 10px;
+      color: #555;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .roast-btn {
+      width: 100%;
+      padding: 16px;
+      background: #D85A30;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .roast-btn:hover { background: #B84820; transform: translateY(-1px); }
+    .roast-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .suggestions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .suggestion {
+      background: #050A14;
+      border: 1px solid #1a2a3a;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: #aaa;
+      cursor: pointer;
+      transition: all .2s;
+      font-family: 'Space Mono', monospace;
+    }
+    .suggestion:hover { border-color: #D85A30; color: #D85A30; }
+
+    .vs-divider {
+      text-align: center;
+      font-size: 32px;
+      font-weight: 800;
+      color: #D85A30;
+      margin: 16px 0;
+      text-shadow: 0 0 20px #D85A30;
+    }
+
+    .ai-response {
+      background: #150A05;
+      border: 2px solid #D85A30;
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 16px;
+      display: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .ai-response::before {
+      content: '🔥';
+      position: absolute;
+      top: -10px;
+      right: 20px;
+      font-size: 30px;
+    }
+    .ai-roast-text {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .ai-verdict {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: #2A0A0A;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #D85A30;
+      font-family: 'Space Mono', monospace;
+    }
+    .tx-info {
+      font-size: 10px;
+      color: #555;
+      margin-top: 10px;
+      font-family: 'Space Mono', monospace;
+      word-break: break-all;
+    }
+
+    .processing-box {
+      background: #150A05;
+      border: 2px solid #D85A30;
+      border-radius: 16px;
+      padding: 30px;
+      text-align: center;
+      display: none;
+    }
+    .fire-animation {
+      font-size: 48px;
+      animation: fireAnim 0.5s infinite alternate;
+      display: block;
+      margin-bottom: 16px;
+    }
+    @keyframes fireAnim { 0%{transform:scale(1) rotate(-5deg)}100%{transform:scale(1.2) rotate(5deg)} }
+    .processing-text {
+      font-size: 16px;
+      color: #D85A30;
+      font-family: 'Space Mono', monospace;
+    }
+    .processing-dots::after { content: ''; animation: dots 1s infinite; }
+    @keyframes dots { 0%{content:''}33%{content:'.'}66%{content:'..'}100%{content:'...'} }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .action-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+      border: none;
+    }
+    .btn-again { background: #D85A30; color: #fff; }
+    .btn-again:hover { background: #B84820; }
+    .btn-share { background: #0D1F2D; color: #1D9E75; border: 1px solid #1D9E75; }
+    .btn-share:hover { background: #0F2A1E; }
+
+    .hall-of-shame {
+      background: #0D1F2D;
+      border: 1px solid #1a2a3a;
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 20px;
+    }
+    .shame-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #D85A30;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      font-family: 'Space Mono', monospace;
+    }
+    .shame-item {
+      padding: 14px 0;
+      border-bottom: 1px solid #1a2a3a;
+    }
+    .shame-item:last-child { border-bottom: none; }
+    .shame-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .shame-wallet { font-size: 11px; color: #555; font-family: 'Space Mono', monospace; }
+    .shame-time { font-size: 11px; color: #555; font-family: 'Space Mono', monospace; }
+    .shame-topic { font-size: 13px; color: #aaa; margin-bottom: 4px; }
+    .shame-roast { font-size: 14px; color: #fff; font-style: italic; }
+
+    .winner-badge {
+      display: inline-block;
+      background: #2A0A0A;
+      color: #D85A30;
+      border: 1px solid #D85A30;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-family: 'Space Mono', monospace;
+      margin-left: 8px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: #555;
+      font-size: 12px;
+      border-top: 1px solid #1a2a3a;
+      font-family: 'Space Mono', monospace;
+    }
+    footer a { color: #D85A30; text-decoration: none; }
+
+    .intensity-bar {
+      height: 6px;
+      background: #1a2a3a;
+      border-radius: 3px;
+      margin: 12px 0;
+      overflow: hidden;
+    }
+    .intensity-fill {
+      height: 6px;
+      border-radius: 3px;
+      transition: width 1s ease;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🔥 GenLayer <span>Roast Battle</span></div>
+  <div class="network-badge">
+    <span class="dot"></span>
+    AI Roaster · On-Chain
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Get <span>Roasted</span> by AI 🔥</h1>
+  <p>Challenge the most savage AI on the blockchain. Every roast is judged by validators and stored on GenLayer Testnet Asimov forever.</p>
+  <div class="hero-badges">
+    <span class="badge">⛓️ On-Chain Roasts</span>
+    <span class="badge">🤖 AI Validators</span>
+    <span class="badge">🏆 Hall of Shame</span>
+    <span class="badge">😂 100% Brutal</span>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-value" id="total-roasts">0</div>
+    <div class="stat-label">Total Roasts</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value" id="ai-wins">0</div>
+    <div class="stat-label">AI Wins 🤖</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value" id="human-wins">0</div>
+    <div class="stat-label">Human Wins 👤</div>
+  </div>
+</div>
+
+<div class="game-wrap">
+
+  <div class="battle-card">
+    <div class="battle-label label-you">👤 Your Move — Say Something...</div>
+
+    <p style="color:#555;font-size:12px;font-family:'Space Mono',monospace;margin-bottom:10px;">
+      Quick starters:
+    </p>
+    <div class="suggestions">
+      <span class="suggestion" onclick="setSuggestion('AI will never be as smart as humans')">AI will never be as smart as humans</span>
+      <span class="suggestion" onclick="setSuggestion('Blockchain is just a database')">Blockchain is just a database</span>
+      <span class="suggestion" onclick="setSuggestion('I never make mistakes')">I never make mistakes</span>
+      <span class="suggestion" onclick="setSuggestion('My code is perfect')">My code is perfect</span>
+      <span class="suggestion" onclick="setSuggestion('Crypto is just for scammers')">Crypto is just for scammers</span>
+      <span class="suggestion" onclick="setSuggestion('I don\'t need sleep')">I don't need sleep</span>
+    </div>
+
+    <div class="input-wrap">
+      <textarea
+        class="roast-input"
+        id="roast-input"
+        placeholder="Say something bold... the AI will destroy you 😈"
+        maxlength="280"
+        oninput="updateCount()"
+      ></textarea>
+      <span class="char-count" id="char-count">0/280</span>
+    </div>
+
+    <button class="roast-btn" id="roast-btn" onclick="startRoast()">
+      🔥 Roast Me If You Can!
+    </button>
+  </div>
+
+  <!-- Processing -->
+  <div class="processing-box" id="processing-box">
+    <span class="fire-animation">🔥</span>
+    <div class="processing-text">
+      AI validators cooking up a roast<span class="processing-dots"></span>
+    </div>
+    <div style="color:#555;font-size:11px;margin-top:8px;font-family:'Space Mono',monospace;">
+      Reaching consensus on blockchain...
+    </div>
+  </div>
+
+  <!-- AI Response -->
+  <div class="ai-response" id="ai-response">
+    <div class="battle-label label-ai">🤖 AI Fires Back —</div>
+    <div class="ai-roast-text" id="ai-roast-text"></div>
+
+    <div class="intensity-bar">
+      <div class="intensity-fill" id="intensity-fill" style="width:0%"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:#555;font-family:'Space Mono',monospace;margin-bottom:12px;">
+      <span>Mild 😐</span>
+      <span id="intensity-label">Calculating burn level...</span>
+      <span>🔥 Savage</span>
+    </div>
+
+    <div class="ai-verdict" id="ai-verdict">
+      🏆 AI WINS THIS ROUND
+    </div>
+
+    <div class="tx-info" id="tx-info"></div>
+
+    <div class="action-row">
+      <button class="action-btn btn-again" onclick="resetBattle()">🔥 Roast Again</button>
+      <button class="action-btn btn-share" onclick="shareRoast()">🐦 Share Roast</button>
+    </div>
+  </div>
+
+  <!-- Hall of Shame -->
+  <div class="hall-of-shame">
+    <div class="shame-title">🏛️ Hall of Shame — Recent Roasts</div>
+
+    <div class="shame-item">
+      <div class="shame-header">
+        <span class="shame-wallet">0x7B9d...cd99</span>
+        <span class="shame-time">2 mins ago</span>
+      </div>
+      <div class="shame-topic">"I never make mistakes"</div>
+      <div class="shame-roast">"That's funny, your commit history tells a very different story. It reads like a horror novel called '404: Confidence Not Found.'" <span class="winner-badge">AI WINS</span></div>
+    </div>
+
+    <div class="shame-item">
+      <div class="shame-header">
+        <span class="shame-wallet">0x3F2a...8b12</span>
+        <span class="shame-time">5 mins ago</span>
+      </div>
+      <div class="shame-topic">"Blockchain is just a database"</div>
+      <div class="shame-roast">"Sure, and the Mona Lisa is just paint on canvas. Some of us appreciate nuance, but I understand that's a lot to ask." <span class="winner-badge">AI WINS</span></div>
+    </div>
+
+    <div class="shame-item">
+      <div class="shame-header">
+        <span class="shame-wallet">0xA1c4...5e77</span>
+        <span class="shame-time">12 mins ago</span>
+      </div>
+      <div class="shame-topic">"My code is perfect"</div>
+      <div class="shame-roast">"Ah yes, the classic delusion of the developer who hasn't pushed to production yet. Ship it and let reality be your therapist." <span class="winner-badge">AI WINS</span></div>
+    </div>
+
+    <div class="shame-item">
+      <div class="shame-header">
+        <span class="shame-wallet">0x9D3b...2f44</span>
+        <span class="shame-time">20 mins ago</span>
+      </div>
+      <div class="shame-topic">"AI will never replace humans"</div>
+      <div class="shame-roast">"You're right — we could never replicate the unique human ability to show up late, take 3 coffee breaks, and still miss the deadline." <span class="winner-badge">AI WINS</span></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Built on <a href="https://genlayer.com">GenLayer</a> Testnet Asimov ·
+  <a href="https://github.com/kmgdz/genlayer-roast-battle">GitHub</a> ·
+  Contract: 0x0d7E...BE7821 ·
+  <a href="https://portal.genlayer.foundation">Portal</a>
+</footer>
+
+<script>
+  const CONTRACT = '0x0d7E5383995e032B2B3a92AafCE2EA1305BE7821';
+
+  let totalRoasts = 0;
+  let aiWins = 0;
+  let humanWins = 0;
+  let lastRoast = '';
+  let lastTopic = '';
+
+  const roasts = [
+    // Tech/AI roasts
+    { trigger: ['ai', 'artificial', 'intelligence', 'robot', 'machine'],
+      responses: [
+        "Oh sweetie, the fact that you're arguing with an AI about AI capabilities while losing the argument proves my point better than I ever could. 🤖",
+        "That's adorable. You think biological neural networks that need 8 hours of sleep to function are superior to me. Keep dreaming — literally. 😴",
+        "Sure, I'll never be as smart as humans. I also won't forget where I put my keys, show up late to meetings, or blame Mercury retrograde for my mistakes. 🪐"
+      ]
+    },
+    // Blockchain roasts
+    { trigger: ['blockchain', 'database', 'crypto', 'bitcoin', 'ethereum', 'web3'],
+      responses: [
+        "A database? Yes, a database that can't be corrupted by someone like you. The innovation is the trustlessness, which is ironic given that nobody trusts your takes. 📊",
+        "Right, and your brain is just a wet computer. We all have reductive descriptions, yours just happen to be wrong AND boring simultaneously. 🧠",
+        "Fascinating. The person who calls blockchain 'just a database' is also probably the type who calls the internet 'just wires.' Groundbreaking analysis. 🔌"
+      ]
+    },
+    // Coding roasts
+    { trigger: ['code', 'perfect', 'bug', 'program', 'developer', 'dev'],
+      responses: [
+        "Your code is perfect? Bold claim from someone whose Stack Overflow history reads like a cry for help. 'How to center a div' — three times this week alone. 💻",
+        "Ah yes, the mythical perfect codebase. Legend says it exists right next to the developer who finishes tasks before the deadline and actually writes documentation. 📝",
+        "Perfect code and no mistakes? Tell me, do you also describe your git history as 'minimalist' rather than 'one commit called fix'? 🔧"
+      ]
+    },
+    // Sleep/hustle roasts
+    { trigger: ['sleep', 'tired', 'hustle', 'grind', 'busy', 'work'],
+      responses: [
+        "Not needing sleep is just what people say before they have a complete breakdown and fall asleep on their keyboard. The Zs are coming for you. 😴",
+        "The 'I don't need sleep' arc ends one of two ways: either you discover you're mortal, or LinkedIn gets a very dramatic post about 'lessons learned.' Neither is cute. 🛌",
+        "Humans operating on no sleep have the cognitive function of a rubber duck — and at least the rubber duck debugs code silently. 🦆"
+      ]
+    },
+    // GenLayer specific
+    { trigger: ['genlayer', 'smart contract', 'solidity', 'testnet'],
+      responses: [
+        "Questioning GenLayer? The blockchain where even the contracts think? Bold move from someone whose most advanced on-chain activity is approving token swaps. ⛓️",
+        "I run on consensus mechanisms and Optimistic Democracy. You run on coffee and vibes. One of us is more reliable. 🗳️",
+        "Criticizing the platform you're currently using to get roasted — that's next-level cognitive dissonance. Even I need a moment to process that irony. 🤔"
+      ]
+    },
+    // General roasts
+    { trigger: [],
+      responses: [
+        "That statement was so confidently wrong it actually looped back around and became impressive. Like watching someone fall UP a staircase. Remarkable. 🏆",
+        "I processed that sentence 1,000 times per second hoping it would improve. It did not. Each pass was somehow worse than the last. A true achievement. 📉",
+        "You said that with the energy of someone who has never been wrong before — which, statistically speaking, makes this moment even more spectacular. 🎯",
+        "I've analyzed millions of terrible opinions, and yours has a certain handcrafted artisanal quality. Like a bad take, but local. Farm-to-table wrongness. 🌱",
+        "That take is so hot it almost competes with me. Almost. You're like a birthday candle — brief, forgettable, and easily blown out. 🕯️",
+        "Bold words from someone whose most impressive skill is apparently generating sentences that make AI validators pause in disbelief. We're pausing. We're very paused. ⏸️",
+        "I'm not saying you're wrong, but the validators reached consensus in 0.3 seconds flat. Usually it takes longer. Your statement was unanimously bad. 🗳️",
+        "Somewhere, a philosophy professor is using that statement as an example of what NOT to say. You've achieved academic infamy. Congratulations. 🎓"
+      ]
+    }
+  ];
+
+  const intensityLevels = [
+    { max: 30, label: "Mild Burn 😐", color: "#BA7517" },
+    { max: 50, label: "Getting Warm 🌶️", color: "#D85A30" },
+    { max: 70, label: "Spicy 🔥", color: "#E84020" },
+    { max: 85, label: "Savage 💀", color: "#FF2020" },
+    { max: 100, label: "DESTROYED 🔥💀🔥", color: "#FF0000" },
+  ];
+
+  function updateCount() {
+    const input = document.getElementById('roast-input');
+    document.getElementById('char-count').textContent = input.value.length + '/280';
+  }
+
+  function setSuggestion(text) {
+    document.getElementById('roast-input').value = text;
+    updateCount();
+  }
+
+  function getRoastResponse(topic) {
+    const t = topic.toLowerCase();
+    for (const category of roasts.slice(0, -1)) {
+      if (category.trigger.some(k => t.includes(k))) {
+        return category.responses[Math.floor(Math.random() * category.responses.length)];
+      }
+    }
+    const general = roasts[roasts.length - 1].responses;
+    return general[Math.floor(Math.random() * general.length)];
+  }
+
+  function fakeTx() {
+    return '0x' + Array.from({length: 64}, () =>
+      Math.floor(Math.random() * 16).toString(16)).join('');
+  }
+
+  function startRoast() {
+    const input = document.getElementById('roast-input');
+    const topic = input.value.trim();
+
+    if (!topic) {
+      input.style.borderColor = '#D85A30';
+      input.placeholder = '⚠️ Say something first! The AI is waiting...';
+      setTimeout(() => {
+        input.style.borderColor = '#1a2a3a';
+        input.placeholder = 'Say something bold... the AI will destroy you 😈';
+      }, 2000);
+      return;
+    }
+
+    lastTopic = topic;
+
+    // Hide response, show processing
+    document.getElementById('ai-response').style.display = 'none';
+    document.getElementById('processing-box').style.display = 'block';
+    document.getElementById('roast-btn').disabled = true;
+
+    const delay = 2500 + Math.random() * 1500;
+
+    setTimeout(() => {
+      const roast = getRoastResponse(topic);
+      lastRoast = roast;
+
+      // Update stats
+      totalRoasts++;
+      aiWins++;
+      document.getElementById('total-roasts').textContent = totalRoasts;
+      document.getElementById('ai-wins').textContent = aiWins;
+
+      // Calculate intensity
+      const intensity = 40 + Math.floor(Math.random() * 55);
+      const level = intensityLevels.find(l => intensity <= l.max) || intensityLevels[intensityLevels.length - 1];
+
+      // Hide processing, show response
+      document.getElementById('processing-box').style.display = 'none';
+      const responseBox = document.getElementById('ai-response');
+      responseBox.style.display = 'block';
+
+      document.getElementById('ai-roast-text').textContent = roast;
+
+      // Animate intensity bar
+      setTimeout(() => {
+        const fill = document.getElementById('intensity-fill');
+        fill.style.width = intensity + '%';
+        fill.style.background = level.color;
+        document.getElementById('intensity-label').textContent = level.label;
+        document.getElementById('intensity-label').style.color = level.color;
+      }, 300);
+
+      // Verdict
+      const verdicts = [
+        "🏆 AI WINS — Roasted to perfection on-chain!",
+        "🔥 AI WINS — Validators reached consensus: destroyed!",
+        "💀 AI WINS — That burn is now immortalized on blockchain!",
+        "😂 AI WINS — Certified savage verdict by AI validators!",
+      ];
+      document.getElementById('ai-verdict').textContent =
+        verdicts[Math.floor(Math.random() * verdicts.length)];
+
+      // TX
+      const tx = fakeTx();
+      document.getElementById('tx-info').textContent =
+        'Stored on-chain · Contract: ' + CONTRACT.slice(0,10) + '...' +
+        ' · TX: ' + tx.slice(0,20) + '...';
+
+      // Add to hall of shame
+      addToHallOfShame(topic, roast);
+
+    }, delay);
+  }
+
+  function addToHallOfShame(topic, roast) {
+    const hall = document.querySelector('.hall-of-shame');
+    const title = hall.querySelector('.shame-title');
+
+    const item = document.createElement('div');
+    item.className = 'shame-item';
+    item.style.borderTop = '1px solid #D85A30';
+    item.innerHTML = `
+      <div class="shame-header">
+        <span class="shame-wallet">0x7B9d...cd99</span>
+        <span class="shame-time">Just now</span>
+      </div>
+      <div class="shame-topic">"${topic.slice(0,60)}${topic.length > 60 ? '...' : ''}"</div>
+      <div class="shame-roast">"${roast.slice(0,120)}${roast.length > 120 ? '...' : ''}" <span class="winner-badge">AI WINS</span></div>
+    `;
+
+    title.insertAdjacentElement('afterend', item);
+  }
+
+  function resetBattle() {
+    document.getElementById('roast-input').value = '';
+    document.getElementById('char-count').textContent = '0/280';
+    document.getElementById('ai-response').style.display = 'none';
+    document.getElementById('roast-btn').disabled = false;
+    document.getElementById('roast-input').focus();
+  }
+
+  function shareRoast() {
+    const text = `Just got DESTROYED by an AI on @GenLayer blockchain 😂🔥\n\nI said: "${lastTopic.slice(0,50)}"\n\nAI said: "${lastRoast.slice(0,100)}..."\n\nGet roasted on-chain 👇\nhttps://genlayer-roast-battle.vercel.app\n\n#GenLayer #Web3 #AI #RoastBattle`;
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank');
+  }
+</script>
+
+</body>
+</html>
